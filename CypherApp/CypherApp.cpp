@@ -25,12 +25,26 @@ int main()
 	scanf_s("%s", dest, sizeof(dest));
 
 	printf("Select operation: \n e - encrypt \n d - decrypt ");
-	scanf("%c", &op, sizeof(op));
+	if (scanf_s(" %c", &op, 1) != 1) {
+		printf("Could not read operation.\n");
+		return 1;
+	}
 
 	if (op == 'e') {
-		objCrypto.Encrypt(source, dest);
+		if (!objCrypto.Encrypt(source, dest)) {
+			printf("Encryption failed.\n");
+			return 1;
+		}
+	}
+	else if (op == 'd') {
+		if (!objCrypto.Decrypt(source, dest)) {
+			printf("Decryption failed.\n");
+			return 1;
+		}
 	}
 	else {
-		objCrypto.Decrypt(source, dest);
+		printf("Choose 'e' or 'd'.\n");
+		return 1;
 	}
+	return 0;
 }

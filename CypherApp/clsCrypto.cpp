@@ -26,7 +26,6 @@ bool clsCrypto::Encrypt(const char* chSource, const char* chDestionation) {
 	fopen_s(&p_mFileSource, chSource, "r");
 	fopen_s(&p_mFileDest, chDestionation, "w");
 
-
 	do
 	{
 		lintCount = fread_s(&lchBuffer, sizeof(lchBuffer), sizeof(lchBuffer), 1, p_mFileSource);
@@ -51,7 +50,6 @@ bool clsCrypto::Decrypt(const char* chSource, const char* chDestionation) {
 
 	fopen_s(&p_mFileSource, chSource, "r");
 	fopen_s(&p_mFileDest, chDestionation, "w");
-
 
 	do
 	{
