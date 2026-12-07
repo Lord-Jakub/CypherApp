@@ -104,6 +104,7 @@
       <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
+      <AdditionalIncludeDirectories> C:\Users\kubak\source\repos\CypherApp\CypherApp\Encryptions</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
@@ -133,6 +134,10 @@
   <ItemGroup>
     <ClInclude Include="clsCrypto.h" />
   </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="Encryptions\**\*.cpp"
+                Exclude="Encryptions\tests\**\*.cpp" />
+</ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
   </ImportGroup>

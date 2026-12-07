@@ -9,13 +9,14 @@
 int main()
 {
 	clsCrypto objCrypto;
-	char password[100];
+	char password[17];
 	char source[100];
 	char dest[100];
 	char op = 0;
-
-	printf("Select password: ");
-	scanf_s("%s", password, sizeof(password));
+	do {
+		printf("Select password: ");
+		scanf_s("%s\0", password, (unsigned)sizeof(password));
+	} while (strlen(password) != 16);
 	objCrypto.SetPassword(&password[0]);
 
 	printf("Select source file: ");
@@ -31,13 +32,13 @@ int main()
 	}
 
 	if (op == 'e') {
-		if (!objCrypto.Encrypt(source, dest)) {
+		if (!objCrypto.EncryptAES(source, dest)) {
 			printf("Encryption failed.\n");
 			return 1;
 		}
 	}
 	else if (op == 'd') {
-		if (!objCrypto.Decrypt(source, dest)) {
+		if (!objCrypto.DecryptAES(source, dest)) {
 			printf("Decryption failed.\n");
 			return 1;
 		}

@@ -1,6 +1,9 @@
 #include "clsCrypto.h"
+#include "Encryptions/Encryptions.h"
+
 #include <iostream>
-#include <stdio.h>
+#include <cstdio>
+#include <string>
 #include <stdlib.h>
 // ------------------------------
 // constructor
@@ -67,10 +70,11 @@ bool clsCrypto::Decrypt(const char* chSource, const char* chDestionation) {
 // ------------------------------
 // SetPassword
 // ------------------------------
-bool clsCrypto::SetPassword(const char* strPassword) {
-	for (int i = 0; strPassword[i] != 0; i++) {
-		chPassword = (chPassword + strPassword[i]) % 255;
+bool clsCrypto::SetPassword(const char* p_chPassword) {
+	for (int i = 0; p_chPassword[i] != 0; i++) {
+		chPassword = (chPassword + p_chPassword[i]) % 255;
 	}
+	strPassword = p_chPassword;
 	return true;
 }
 // ------------------------------
@@ -84,4 +88,100 @@ char clsCrypto::EncryptXOR(char chSource) {
 // ------------------------------
 char clsCrypto::DecryptXOR(char chSource) {
 	return chSource ^ chPassword;
+}
+
+// ------------------------------
+// EncryptAES
+// ------------------------------
+bool clsCrypto::EncryptAES(const char* chSource, const char* chDestination)
+{
+	FILE* p_mFileSource;
+	FILE* p_mFileDest;
+
+	std::string lstrBuffer;
+	std::string lstrData;
+
+	fopen_s(&p_mFileSource, chSource, "rb");
+	fopen_s(&p_mFileDest, chDestination, "wb");
+
+	if (p_mFileSource == nullptr || p_mFileDest == nullptr)
+	{
+		return false;
+	}
+
+	char lchBuffer[4096];
+	size_t lintCount;
+
+	do
+	{
+		lintCount = fread(lchBuffer, 1, sizeof(lchBuffer), p_mFileSource);
+
+		lstrData.append(lchBuffer, lintCount);
+
+	} while (lintCount > 0);
+
+	AES* p_AES = new AES(strPassword);
+
+	CBC l_CBC(p_AES, iv);
+
+	lstrBuffer = l_CBC.encrypt(lstrData);
+
+	fwrite(lstrBuffer.data(), 1, lstrBuffer.size(), p_mFileDest);
+
+	fflush(p_mFileDest);
+
+	fclose(p_mFileSource);
+	fclose(p_mFileDest);
+
+	delete p_AES;
+
+	return true;
+}
+
+// ------------------------------
+// DecryptAES
+// ------------------------------
+bool clsCrypto::DecryptAES(const char* chSource, const char* chDestination)
+{
+	FILE* p_mFileSource;
+	FILE* p_mFileDest;
+
+	std::string lstrBuffer;
+	std::string lstrData;
+
+	fopen_s(&p_mFileSource, chSource, "rb");
+	fopen_s(&p_mFileDest, chDestination, "wb");
+
+	if (p_mFileSource == nullptr || p_mFileDest == nullptr)
+	{
+		return false;
+	}
+
+	char lchBuffer[4096];
+	size_t lintCount;
+
+	do
+	{
+		lintCount = fread(lchBuffer, 1, sizeof(lchBuffer), p_mFileSource);
+
+		lstrData.append(lchBuffer, lintCount);
+
+	} while (lintCount > 0);
+
+	AES* p_AES = new AES(strPassword);
+
+	CBC l_CBC(p_AES, iv);
+
+	lstrBuffer = l_CBC.decrypt(lstrData);
+
+	fwrite(lstrBuffer.data(), 1, lstrBuffer.size(), p_mFileDest);
+
+	fflush(p_mFileDest);
+
+	fclose(p_mFileSource);
+	fclose(p_mFileDest);
+
+	delete p_AES;
+
+	return true;
 }
